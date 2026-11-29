@@ -10,6 +10,7 @@ def get_valid_amount(prompt):
         except ValueError:
             print("Invalid input. Please enter a numeric amount (e.g., 500 or 1250.50).")
 
+
 def add_extra_expenses(expenses):
     """Loop to let the user add new expenses safely."""
     while True:
@@ -23,22 +24,33 @@ def add_extra_expenses(expenses):
         new_amount = get_valid_amount(f"Enter amount for {new_item} (PHP): ")
         expenses.append({"item": new_item, "amount": new_amount})
 
+
+def calculate_budget_summary(monthly_budget: float, expenses: list[dict]) -> dict:
+    """Return total_spent, remaining balance, and over_budget flag."""
+    total_spent = sum(expense["amount"] for expense in expenses)
+    remaining = monthly_budget - total_spent
+    return {
+        "total_spent": round(total_spent, 2),
+        "remaining": round(remaining, 2),
+        "is_over_budget": remaining < 0,
+    }
+
+
 def display_summary(monthly_budget, expenses):
     """Calculate totals and print a clean budget breakdown."""
-    print("\n--- Expense Breakdown ---")
-    total_spent = 0.0
+    print("\n--- Expenses Breakdown ---")
     for expense in expenses:
         print(f"- {expense['item']}: PHP {expense['amount']:,.2f}")
-        total_spent += expense["amount"]
 
-    remaining = monthly_budget - total_spent
+    summary = calculate_budget_summary(monthly_budget, expenses)
     print("\n--- Summary ---")
     print(f"Monthly Budget:     PHP {monthly_budget:,.2f}")
-    print(f"Total Spent:        PHP {total_spent:,.2f}")
-    print(f"Remaining Balance:  PHP {remaining:,.2f}")
+    print(f"Total Spent:         PHP {summary['total_spent']:,.2f}")
+    print(f"Remaining Balance:   PHP {summary['remaining']:,.2f}")
 
-    if remaining < 0:
+    if summary["is_over_budget"]:
         print("Warning: You are over budget!")
+
 
 def main():
     print("=== Monthly Budget Tracker (PHP) ===")
