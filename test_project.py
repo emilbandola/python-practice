@@ -1,6 +1,6 @@
 import pytest
 from converter import convert_php_to_jpy
-from budget_tracker import calculate_budget_summary
+from budget_tracker import calculate_budget_summary, get_valid_amount
 
 
 # --- Tests for converter.py ---
@@ -45,3 +45,17 @@ def test_budget_empty_expenses():
     assert result["total_spent"] == 0.0
     assert result["remaining"] == 5000.00
     assert result["is_over_budget"] is False
+
+
+# --- Tests for user input handling (monkeypatch) ---
+def test_get_valid_amount_accepts_good_number(monkeypatch):
+    # Simulate user typing "2500.50"
+    monkeypatch.setattr("builtins.input", lambda _: "2500.50")
+    assert get_valid_amount("Enter amount: ") == 2500.50
+
+
+def test_get_valid_amount_retries_on_invalid_then_accepts(monkeypatch):
+    # Simulate user typing "abc", then "-50", then finally "1200"
+    simulated_inputs = iter(["abc", "-50", "1200"])
+    monkeypatch.setattr("builtins.input", lambda _: next(simulated_inputs))
+    assert get_valid_amount("Enter amount: ") == 1200.0
