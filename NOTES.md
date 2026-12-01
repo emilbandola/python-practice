@@ -1,0 +1,91 @@
+# Developer & QA Automation Cheat Sheet (Emil Bandola)
+
+My personal quick-reference guide covering everything I have learned and practiced from **Day 1 to Day 11. Whenever I forget a command or prepare for an interview, I checked here first.
+
+---
+
+## Day 1-7: Python Foundations, Flask & Git Basics
+
+### 1. Python Clean Code Rules
+* **Modular Functions:** Give every function one clear job (e.g., `get_valid_amount`, `calculate_budget_summary`,`display_summary`).
+* **Separate Math from `input()` / `print()`:** Functions that calculate results should `return` values instead of printing them, so automated tests can verify the math.
+* **Entry Point Guard:** Always wrap the program runner at the bottom so importing the file does not trigger `input()` prompts:
+    ```python
+    if __name__ == "__main__":
+        main()
+    ```
+* **Input Validation:** Always wrap user numbers inside `try / except ValueError` and check for negative numbers (`if amount < 0: raise ValueError(...)).
+* **Currency Formatting:** Format money cleanly to 2 decimal places with commas using f-strings: `f"PHP {amount:,.2f}"`.
+
+### 2. Flask Web App Basics (`flask-portfolio-app`)
+* **Project Structure:**
+    * `app.py` -> Main Python routes (`@app.route("/")`).
+    * `templates/index.html` -> HTML pages rendered via `render_template("index.html")`.
+    * `static/style.css` -> Linked safely in HTML using Jinja2: `{{ url_for('static', filename='style.css)}}`.
+    **Run Flask Locally:**
+    ```powershell
+    python app.py
+    ```
+### 3. Essential Git & GitHub Commands
+* **Check Status & Remote Connection:**
+    ```powershell
+    git status
+    git remote -v
+    ```
+* **Save & Push Code to Github (Daily Workflow):**
+    ```powershell
+    git add .
+    git commit -m "Clear description of what I built"
+    git push origin main
+    ```
+* **Clone an Existing GitHub Repo onto My PC:**
+    ```powershell
+    git clone https://github.com<rep-name>.git
+    ```
+
+---
+
+# Day 8-10: Automated Unit Testing (`pytest`) & CI/CD
+
+### 4. Writing & Running `pytest` Unit Tests (`test_project.py`)
+* **Naming Rule:** Test files must start with `test_` and test functions must start with `def test_...`.
+* **Install & Run `pytest` on Windows:**
+    ```powershell
+    python -m pip install --user pytest
+    python -m pytest -v
+    ```
+* **Verify Expected Errors (`pytest.raises`):**
+    ```python
+    with pytest.raises(ValueError):
+        convert_php_to_jpy(-100, 2.65)
+    ```
+* **Fake User Keyboard Input (`monkeypatch`):**
+    ```python
+    def test_input(monkeypatch):
+        monkeypatch.setattr("builtins.input", lambda _: "2500.50")
+        assert get_valid_amount("Enter amount: ") == 2500.50
+    ```
+
+### 5. GitHub Actions CI/CD (`.github/workflows/python-tests.yml`)
+* **What It Does:** Automatically runs my entire `pytest` and Playwright suite on GitHub's cloud servers every time I `git push` to `main`.
+* **Where to Check Results:** Open my GitHub repo -> click the **Actions** tab look for the green checkmark `✓`.
+
+---
+
+## Day 11: End-to-End Browser Automation (`Playwright`)
+
+### 6. Testing Live Websites in a Real Browser (`test_portfolio_ui.py)
+* **Install Playwright & Chromium:**
+    ```powershell
+    python -m pip install --user pytest-playwright
+    python -m playwright install chromium
+    ```
+* **Run Browser Tests (Watch Chromium Open on Screen):**
+    ```powershell
+    python -m pytest test_portfolio_ui.py -v --headed
+    ```
+* **Core Playwright Assertions:**
+    * `page.goto("https://...")` -> Navigate to a live URL.
+    * `expect(page).to_have_title(re.compile(r".+"))` -> Verify the browser tab has a title.
+    * `expect(page.get_by_text("Emil", exact=False).first).to_be_visible()` -> Verify text appears visibly on screen.
+    * `expect(page.get_by_role("link", name="View My GitHub")).to_be_visible()` -> Verify a specific link is rendered and visible.
