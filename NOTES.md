@@ -89,3 +89,11 @@ My personal quick-reference guide covering everything I have learned and practic
     * `expect(page).to_have_title(re.compile(r".+"))` -> Verify the browser tab has a title.
     * `expect(page.get_by_text("Emil", exact=False).first).to_be_visible()` -> Verify text appears visibly on screen.
     * `expect(page.get_by_role("link", name="View My GitHub")).to_be_visible()` -> Verify a specific link is rendered and visible.
+
+---
+
+## Day 12-13: SQLite Persistence & Safe Database Testing (`tmp_path`)
+* **SQLite (`sqlite3`)**: Save structured data locally in a single `.db` file (`CREATE TABLE IF NOT EXISTS`, `INSERT INTO`, `SELECT ... ORDER BY id DESC`).
+* **Separation of Concerns**: Keep math in pure functions (`calculate_payout`) and put `input()`, `init_db()`, and `save_payout()` inside `main()` so unit tests never touch the database.
+* **Testing Databases (`tmp_path`)**: Pass pytest's built-in `tmp_path` fixture (`tmp_path / "test_payouts.db"`) into database tests so real `.db` files stay untouched and clean.
+* **`.gitignore`**: Always add `*.db` to `.gitignore` so personal/local database files never get pushed to GitHub.
