@@ -97,3 +97,13 @@ My personal quick-reference guide covering everything I have learned and practic
 * **Separation of Concerns**: Keep math in pure functions (`calculate_payout`) and put `input()`, `init_db()`, and `save_payout()` inside `main()` so unit tests never touch the database.
 * **Testing Databases (`tmp_path`)**: Pass pytest's built-in `tmp_path` fixture (`tmp_path / "test_payouts.db"`) into database tests so real `.db` files stay untouched and clean.
 * **`.gitignore`**: Always add `*.db` to `.gitignore` so personal/local database files never get pushed to GitHub.
+
+---
+
+## Day 14: FastAPI REST Endpoints & Automated API Testing
+- Built `api.py` on top of `payout_calculator.py` and `payout_db.py` (Separation of Concerns):
+    - `GET /health`: Health check returning JSON status.
+    - `GET /payouts`: Reads SQLite rows via `get_all_payouts()` and returns labeled JSON objects.
+    - `POST /payouts` (status `201`): Uses Pydantic `BaseModel` (`PayoutCreate`) to validate input (`422` on wrong data types) and catches `ValueError` (`400 Bad Request` on negative amounts) before saving to SQLite.
+-Tested interactively via Swagger UI (`http://localhost:8000/docs`) using Uvicorn (`python -m uvicorn api: app --reload`).
+-Built `test_api.py` using FastAPI's `TestClient` + `tmp_path` + `monkeypatch` so automated tests run against an isolated temporary database without touching `payouts.db` (19/19 tests passing).
