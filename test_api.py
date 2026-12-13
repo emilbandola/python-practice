@@ -46,3 +46,41 @@ def test_create_payout_invalid_type():
         json={"platform": "Outlier AI", "usd_amount": "not-a-number"},
     )
     assert response.status_code == 422
+
+
+def test_payout_summary(tmp_path, monkeypatch):
+    test_db = str(tmp_path / "test_summary.db")
+    monkeypatch.setattr(api, "DB_NAME", test_db)
+
+    client.post("/payouts", json={"platform": "Outlier AI", "usd_amount": 50.0, "exchange_rate": 58.0})
+    client.post("/payouts", json={"platform": "DataAnnotation", "usd_amount": 30.0, "exchange_rate": 58.0})
+
+    response = client.get("/payouts/summary")
+    assert response.status_code == 200
+    assert response.json() == {
+        "total_count": 2,
+        "total_usd": 80.0,
+        "total_php": 4640.0,
+    }
+
+
+def test_delete_payout_success(tmp_path, monkeypatch):
+    test_db = str(tmp_path / "test_delete.db")
+    monkeypatch.setattr(api, "DB_NAME", test_db)
+
+    client.post("/payouts", json={"platform": "Outlier AI", "usd_amount": 25.0, "exchange_rate": 58.0})
+    payout_id = client.get("/payouts").json()["payouts"][0]["id"]
+
+    del_res = client.delete(f"/payouts/{payout_id}")
+    assert del_res.status_code == 200
+    assert del_res.json() == {"message": f"Payout {payout_id} deleted"}
+    assert client.get("/payouts").json()["count"] == 0
+
+
+def test_delete_payout_not_found(tmp_path, monkeypatch):
+    test_db = str(tmp_path / "test_delete_404.db")
+    monkeypatch.setattr(api, "DB_NAME", test_db)
+
+    response = client.delete("/payouts/999")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Payout 999 not found"}

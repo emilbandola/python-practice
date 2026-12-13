@@ -107,3 +107,12 @@ My personal quick-reference guide covering everything I have learned and practic
     - `POST /payouts` (status `201`): Uses Pydantic `BaseModel` (`PayoutCreate`) to validate input (`422` on wrong data types) and catches `ValueError` (`400 Bad Request` on negative amounts) before saving to SQLite.
 -Tested interactively via Swagger UI (`http://localhost:8000/docs`) using Uvicorn (`python -m uvicorn api: app --reload`).
 -Built `test_api.py` using FastAPI's `TestClient` + `tmp_path` + `monkeypatch` so automated tests run against an isolated temporary database without touching `payouts.db` (19/19 tests passing).
+
+---
+
+## Day 15: SQL Aggregation & Path Parameters (`GET /payouts/summary` & `DELETE /payouts/{payout_id}`)
+- Added `get_payout_summary()` and `delete_payout()` to `payout_db.py`:
+    - Used `SELECT COUNT(*), COALESCE(SUM(usd_amount), 0.0), COALESCE(SUM(php_amount), 0.0)` so an empty database safely returns `0.0` instead of `NONE`.
+    - Checked `cursor.rowcount > 0` after `DELETE FROM payouts WHERE id = ?` to confirm whether a row was actually deleted.
+- Added `GET /payouts/summary` (placed above dynamic path routes) and `DELETE /payouts/{payout_id}` (`404 Not Found` if ID does not exist) to `api.py`.
+- Added 3 new `TestClient` tests in `test_api.py` (22/22 automated tests passing in pytest and GitHub Actions).

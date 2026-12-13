@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from payout_calculator import calculate_php_payout
-from payout_db import get_all_payouts, init_db, save_payout
+from payout_db import delete_payout, get_all_payouts, get_payout_summary, init_db, save_payout
 
 app = FastAPI()
 DB_NAME = "payouts.db"
@@ -50,4 +50,17 @@ def create_payout(payload: PayoutCreate):
         "php_amount": php_amount,
     }
 
-    
+
+@app.get("/payouts/summary") 
+def payout_summary():
+    init_db(DB_NAME)
+    return get_payout_summary(DB_NAME)
+
+
+@app.delete("/payouts/{payout_id}")
+def remove_payout(payout_id: int):
+    init_db(DB_NAME)
+    deleted = delete_payout(payout_id, DB_NAME)
+    if not deleted:
+        raise HTTPException(status_code=404, detail=f"Payout {payout_id} not found")
+    return {"message": f"Payout {payout_id} deleted"}

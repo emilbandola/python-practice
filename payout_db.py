@@ -37,6 +37,26 @@ def get_all_payouts(db_name: str = "payouts.db") -> list[tuple]:
         return cursor.fetchall()
 
 
+def get_payout_summary(db_name: str = "payouts.db") -> dict:
+    with sqlite3.connect(db_name) as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT COUNT(*), COALESCE(SUM(usd_amount), 0.0), COALESCE(SUM(php_amount), 0.0) FROM payouts")
+        row = cursor.fetchone()
+        return {
+            "total_count": row[0],
+            "total_usd": round(row[1], 2),
+            "total_php": round(row[2], 2),
+        }
+
+
+def delete_payout(payout_id: int, db_name: str = "payouts.db") -> bool:
+    with sqlite3.connect(db_name) as conn:
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM payouts WHERE id = ?", (payout_id,))
+        conn.commit()
+        return cursor.rowcount > 0
+
+
 if __name__ == "__main__":
     init_db()
     save_payout("Outlier AI", 25.00, 1450.00)
