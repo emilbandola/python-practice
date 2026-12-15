@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Freelance Payout Tracker</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; background: #f8fafc; }
+        .cards { display: flex; gap: 12px; margin-bottom: 20px; }
+        .card { flex: 1; background: white; padding: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td {padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    </style>
+</head>
+<body>
+    <h1>Freelance Payout Tracker</h1>
+
+    <div class="cards">
+        <div class="card"><strong>Total Payouts:</strong> <span id="total-count">0</span></div>
+        <div class="card"><strong>Total USD:</strong> $<span id="total-usd">0.00</span></div>
+        <div class="card"><strong>Total PHP:</strong> ₱<span id="total-php">0.00</span></div>
+    </div>
+
+    <form id="payout-form" style="display: flex; gap: 8px; margin-bottom: 16px;">
+        <input type="text" id="platform" placeholder="Platform (e.g. Outlier AI)" required style="flex: 2; padding: 8px;" />
+        <input type="number" step="0.01" id="usd-amount" placeholder="USD Amount" required style="flex: 1; padding: 8px;" />
+        <button type="submit" style="padding: 8px 16px; cursor: pointer;">Add Payout</button>
+    </form>
+    <p id="error-msg" style="color: #dc2626;"></p>
+
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Platform</th><th>USD</th><th>PHP</th><th>Date</th></tr>
+        </thead>
+        <tbody id="payout-rows"></tbody>
+    </table>
+
+    <script>
+        async function loadDashboard() {
+            const sumRes = await fetch("/payouts/summary");
+            const summary = await sumRes.json();
+            document.getElementById("total-count").textContent = summary.total_count;
+            document.getElementById("total-usd").textContent = summary.total_usd.toFixed(2);
+            document.getElementById("total-php").textContent = summary.total_php.toFixed(2);
+
+            const listRes = await fetch("/payouts");
+            const data = await listRes.json();
+            const tbody = document.getElementById("payout-rows");
+            tbody.innerHTML = "";
+            for (const p of data.payouts) {
+                tbody.innerHTML += `<tr>
+                    <td>${p.id}</td><td>${p.platform}</td>
+                    <td>$${p.usd_amount.toFixed(2)}</td><td>₱${p.php_amount.toFixed(2)}</td>
+                    <td>${p.created_at}</td>
+                    <td><button onclick="deletePayout(${p.id})">Delete</button></td>
+                </tr>`;
+            }
+        }
+        loadDashboard();
+
+        async function deletePayout(id) {
+            await fetch(`/payouts/${id}`, { method: "DELETE" });
+            loadDashboard();
+        }
+
+        document.getElementById("payout-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const errorEl = document.getElementById("error-msg");
+            errorEl.textContent = "";
+
+            const res = await fetch("/payouts", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    platform: document.getElementById("platform").value,
+                    usd_amount: parseFloat(document.getElementById("usd-amount").value),
+                }),
+            });
+
+            if (!res.ok) {
+                const err = await res.json();
+                errorEl.textContent = err.detail || "Invalid input";
+                return;
+            }
+
+            e.target.reset();
+            loadDashboard();
+        });
+    </script>
+</body>
+</html>

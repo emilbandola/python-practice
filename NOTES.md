@@ -123,3 +123,11 @@ My personal quick-reference guide covering everything I have learned and practic
 - Added `update_payout()` to `payout_db.py` using SQL `UPDATE payouts SET platform = ?, usd_amount = ?, php_amount = ?, WHERE id = ?,` and checking `cursor.rowcount > 0`.
 - Added `PUT /payouts/{payout_id}` to `api.py`, reusing `PayoutCreate` for validation, returning `400` on negative amounts, and `404` when the ID does not exist.
 - Added 3 `PUT` tests to `test_api.py` (25/25 automated tests passing in pytest and GitHub Actions).
+
+---
+
+## Day 17: Full-Stack Dashboard (`index.html` + JavaScript `fetch()` + FastAPI)
+- Added `GET /` in `api.py` using `FileResponse("index.html")` to serve the frontend directly from FastAPI.
+- Built `index.html` with JavaScript `fetch()` calling `GET /payouts/summary`, `GET /payouts`, `POST /payouts`, and `DELETE /payouts/{id}` dynamically without page reloads.
+- Debugged DOM typo (`getElementById`) using Chrome DevTools Console (`inspect`).
+- Added `test_serve_dashboard()` to `test_api.py` (26/26 automated tests passing).

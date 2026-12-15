@@ -1,3 +1,4 @@
+from fastapi.responses import FileResponse
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from payout_calculator import calculate_php_payout
@@ -16,6 +17,11 @@ class PayoutCreate(BaseModel):
 @app.get("/health")
 def health_check():
     return {"status": "ok", "service": "payout-api"}
+
+
+@app.get("/")
+def serve_dashboard():
+    return FileResponse("index.html")
 
 
 @app.get("/payouts")

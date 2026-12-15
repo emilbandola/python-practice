@@ -126,4 +126,9 @@ def test_update_payout_negative_amount(tmp_path, monkeypatch):
         json={"platform": "Outlier AI", "usd_amount": -20.0},
     )
     assert response.status_code == 400
-    
+
+
+def test_serve_dashboard():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Freelance Payout Tracker" in response.text
