@@ -84,3 +84,46 @@ def test_delete_payout_not_found(tmp_path, monkeypatch):
     response = client.delete("/payouts/999")
     assert response.status_code == 404
     assert response.json() == {"detail": "Payout 999 not found"}
+
+
+def test_update_payout_success(tmp_path, monkeypatch):
+    test_db = str(tmp_path / "test_update.db")
+    monkeypatch.setattr(api, "DB_NAME", test_db)
+
+    client.post("/payouts", json={"platform": "Outlier AI", "usd_amount": 40.0, "exchange_rate": 58.0})
+    payout_id = client.get("/payouts").json()["payouts"][0]["id"]
+
+    put_res = client.put(
+        f"/payouts/{payout_id}",
+        json={"platform": "DataAnnotation", "usd_amount": 60.0, "exchange_rate": 58.0},
+    )
+    assert put_res.status_code == 200
+    assert put_res.json()["php_amount"] == 3480.0
+
+    updated_row = client.get("/payouts").json()["payouts"][0]
+    assert updated_row["platform"] == "DataAnnotation"
+    assert updated_row["usd_amount"] == 60.0
+
+
+def test_update_payout_not_found(tmp_path, monkeypatch):
+    test_db = str(tmp_path / "test_update_404.db")
+    monkeypatch.setattr(api, "DB_NAME", test_db)
+
+    response = client.put(
+        "/payouts/999",
+        json={"platform": "Outlier AI", "usd_amount": 50.0, "exchange_rate": 58.0},
+    )
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Payout 999 not found"}
+
+
+def test_update_payout_negative_amount(tmp_path, monkeypatch):
+    test_db = str(tmp_path / "test_update_400.db")
+    monkeypatch.setattr(api, "DB_NAME", test_db)
+
+    response = client.put(
+        "/payouts/1",
+        json={"platform": "Outlier AI", "usd_amount": -20.0},
+    )
+    assert response.status_code == 400
+    

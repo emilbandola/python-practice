@@ -116,3 +116,10 @@ My personal quick-reference guide covering everything I have learned and practic
     - Checked `cursor.rowcount > 0` after `DELETE FROM payouts WHERE id = ?` to confirm whether a row was actually deleted.
 - Added `GET /payouts/summary` (placed above dynamic path routes) and `DELETE /payouts/{payout_id}` (`404 Not Found` if ID does not exist) to `api.py`.
 - Added 3 new `TestClient` tests in `test_api.py` (22/22 automated tests passing in pytest and GitHub Actions).
+
+---
+
+## Day 16: Completing Full CRUD (`PUT /payouts/{payout_id}`)
+- Added `update_payout()` to `payout_db.py` using SQL `UPDATE payouts SET platform = ?, usd_amount = ?, php_amount = ?, WHERE id = ?,` and checking `cursor.rowcount > 0`.
+- Added `PUT /payouts/{payout_id}` to `api.py`, reusing `PayoutCreate` for validation, returning `400` on negative amounts, and `404` when the ID does not exist.
+- Added 3 `PUT` tests to `test_api.py` (25/25 automated tests passing in pytest and GitHub Actions).

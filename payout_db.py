@@ -57,6 +57,23 @@ def delete_payout(payout_id: int, db_name: str = "payouts.db") -> bool:
         return cursor.rowcount > 0
 
 
+def update_payout(
+        payout_id: int,
+        platform: str,
+        usd_amount: float,
+        php_amount: float,
+        db_name: str = "payouts.db",
+) -> bool:
+    with sqlite3.connect(db_name) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE payouts SET platform = ?, usd_amount = ?, php_amount = ? WHERE id =?",
+            (platform, usd_amount, php_amount, payout_id),
+        )
+        conn.commit()
+        return cursor.rowcount > 0
+
+
 if __name__ == "__main__":
     init_db()
     save_payout("Outlier AI", 25.00, 1450.00)
