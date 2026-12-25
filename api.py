@@ -1,3 +1,4 @@
+import os
 from fastapi.responses import FileResponse
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
@@ -5,7 +6,7 @@ from payout_calculator import calculate_php_payout
 from payout_db import delete_payout, get_all_payouts, get_payout_summary, init_db, save_payout, update_payout
 
 app = FastAPI()
-DB_NAME = "payouts.db"
+DB_NAME = os.getenv("PAYOUT_DB_PATH", "payouts.db")
 
 
 class PayoutCreate(BaseModel):
