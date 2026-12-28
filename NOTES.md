@@ -131,3 +131,17 @@ My personal quick-reference guide covering everything I have learned and practic
 - Built `index.html` with JavaScript `fetch()` calling `GET /payouts/summary`, `GET /payouts`, `POST /payouts`, and `DELETE /payouts/{id}` dynamically without page reloads.
 - Debugged DOM typo (`getElementById`) using Chrome DevTools Console (`inspect`).
 - Added `test_serve_dashboard()` to `test_api.py` (26/26 automated tests passing).
+
+---
+
+## Day 18: - End-to-End (E2E) Browser Testing & CI/CD Server Isolation
+* **Playwright E2E Form Tests (`test_dashboard_ui.py`):** Used `page.fill("#id", "value")`, `page.get_by_role("button", name="Add Payout").click`, and `expect(page.locator("#payout-rows")).to_contain_text(...)` to test real user interactions in Chromium.
+* **Environment Variable DB Isolation (`api.py`):** Used `os.getenv("PAYOUT_DB_PATH", "payouts.db")` so tests can point FastAPI to a temporary SQLite file without touching production data.
+* **Pytest Auto-Server Fixture (`@pytest.fixture(scope="module", autouse=True)`):** Used `subprocess.Popen` + `tmp_path_factory` to boot Uvicorn automatically on port `8001` during `pytest` runs (making E2E tests pass in GitHub Actions CI/CD) and shut it down cleanly with `process.terminate()`.
+* **Git Hygiene (`.gitignore`):** Saved `.gitignore` in `UTF-8` encoding (avoiding Windows `UTF-16 LE` issues) and used `git rm -r --cached __pycache__` to untrack cached files.
+
+---
+
+## Day 19: - Closed-Book Muscle Memory Drills
+* **Exception Testing (`test_drill_1.py`):** Use `with pytest.raises(ValueError):` to test that invalid inputs raise the expected error.
+* **FastAPI `TestClient` (`test_drill_2.py`):** Always instantiate `app = FastAPI()` with `()` and test routes using `client = TestClient(app)`.
