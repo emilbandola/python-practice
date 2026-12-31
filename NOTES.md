@@ -145,3 +145,10 @@ My personal quick-reference guide covering everything I have learned and practic
 ## Day 19: - Closed-Book Muscle Memory Drills
 * **Exception Testing (`test_drill_1.py`):** Use `with pytest.raises(ValueError):` to test that invalid inputs raise the expected error.
 * **FastAPI `TestClient` (`test_drill_2.py`):** Always instantiate `app = FastAPI()` with `()` and test routes using `client = TestClient(app)`.
+
+---
+
+## Day 20: (Dec 31, 2026) - Dynamic FastAPI Path Parameters & TestClient Drills
+- Added dynamic path-parameter rout `GET /multiply/{a}/{b}` in `test_drill_2.py` (`a: int, b: int` automatically parsed by FastAPI).
+- Wrote 2 closed-book `TestClient` tests from scratch (`test_multiply_positive` and `test_multiply_zero`), verifying `response.status_code == 200` (attribute, no `()`) and `response.json()`.
+- Command reminder on Windows: run `python -m pytest` -> **34/34 passing**.
