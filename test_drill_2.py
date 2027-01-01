@@ -30,3 +30,10 @@ def test_multiply_zero():
     response = client.get("/multiply/7/0")
     assert response.status_code == 200
     assert response.json() == {"result": 0}
+
+# Error-handling test
+def test_multiply_invalid_input():
+    response = client.get("/multiply/abc/5")
+    assert response.status_code == 422
+    
+
