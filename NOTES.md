@@ -148,13 +148,19 @@ My personal quick-reference guide covering everything I have learned and practic
 
 ---
 
-## Day 20: (Dec 31, 2026) - Dynamic FastAPI Path Parameters & TestClient Drills
+## Day 20: - Dynamic FastAPI Path Parameters & TestClient Drills
 - Added dynamic path-parameter rout `GET /multiply/{a}/{b}` in `test_drill_2.py` (`a: int, b: int` automatically parsed by FastAPI).
 - Wrote 2 closed-book `TestClient` tests from scratch (`test_multiply_positive` and `test_multiply_zero`), verifying `response.status_code == 200` (attribute, no `()`) and `response.json()`.
 - Command reminder on Windows: run `python -m pytest` -> **34/34 passing**.
 
 ---
 
-## Day 21: (Jan 1, 2027) - FastAPI 422 Validation Error Testing
+## Day 21: - FastAPI 422 Validation Error Testing
 - Added `test_multiply_invalid_input` in `test_drill_2.py` testing `GET /multiply/abc/5` -> `assert response.status_code == 422`.
 - Verified automatic Pydantic/FastAPI type validation without manual `if` checks -> **35/35 passing**.
+
+---
+
+## Day 22: - FastAPI Query Parameters & Default Values
+- Added query-parameter route`GET /greet` (`def greet(name: str = "Guest"):`) in `test_drill_2.py`.
+- Wrote 2 closed-book `TestClient` tests from scratch (`test_greet_custom` for `/greet?name=Emil` and `test_greet_default` for `/greet` fallback) -> **37/37 passing**.
