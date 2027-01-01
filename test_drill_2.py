@@ -31,9 +31,22 @@ def test_multiply_zero():
     assert response.status_code == 200
     assert response.json() == {"result": 0}
 
-# Error-handling test
+# Error-Handling test
 def test_multiply_invalid_input():
     response = client.get("/multiply/abc/5")
     assert response.status_code == 422
-    
 
+# Query-Parameter route
+@app.get("/greet")
+def greet(name: str = "Guest"):
+    return {"greeting": f"Hello, {name}!"}    
+
+def test_greet_custom():
+    response = client.get("/greet?name=Emil")
+    assert response.status_code == 200
+    assert response.json() == {"greeting": "Hello, Emil!"}
+
+def test_greet_default():
+    response = client.get("/greet")
+    assert response.status_code == 200
+    assert response.json() == {"greeting": "Hello, Guest!"}
