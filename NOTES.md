@@ -164,3 +164,12 @@ My personal quick-reference guide covering everything I have learned and practic
 ## Day 22: - FastAPI Query Parameters & Default Values
 - Added query-parameter route`GET /greet` (`def greet(name: str = "Guest"):`) in `test_drill_2.py`.
 - Wrote 2 closed-book `TestClient` tests from scratch (`test_greet_custom` for `/greet?name=Emil` and `test_greet_default` for `/greet` fallback) -> **37/37 passing**.
+
+---
+
+## Day 23: -FastAPI POST Request & Pydantic BaseModel
+- Defined `Item(BaseModer)` (`name: str`, `price: float`) and `POST /items` route in `test_drill_2.py`.
+- Wrote `test_create_item()` using `client.post("/items", json=...) and verified JSON response -> **38/38 passing**.
+
+---
+
